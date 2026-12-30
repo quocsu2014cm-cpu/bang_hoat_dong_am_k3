@@ -164,23 +164,112 @@
       </div>
     </section>
 
-    <!-- PHÂN MỤC UPLOAD & VIEW -->
-    <section id="sec-upload-view" class="hidden bg-white rounded-3xl shadow-lg border border-slate-100 p-4 md:p-8 mb-8">
-      <div class="flex justify-between items-center border-b pb-4 mb-6">
-        <div><h2 id="uv-title" class="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-2"></h2><p id="uv-desc" class="text-xs text-slate-500 mt-1"></p></div>
-        <button onclick="backToDashboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-arrow-left-long mr-1"></i> Trở về Dashboard</button>
+<!-- PHÂN MỤC 4: KẾT QUẢ & KẾ HOẠCH THỰC HIỆN -->
+    <section id="sec-plans" class="hidden bg-white rounded-3xl shadow-lg border border-slate-100 p-4 md:p-8 mb-8">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-4 mb-5">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-chart-line text-sky-600"></i> KẾT QUẢ & KẾ HOẠCH THỰC HIỆN
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">Theo dõi tiến độ thực hiện AM, thời hạn hoàn thành và cảnh báo trễ hạn.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="btn-add-plan" onclick="openPlanModal()" class="hidden bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 shadow-md">
+            <i class="fa-solid fa-plus"></i> Thêm kế hoạch
+          </button>
+          <button onclick="backToDashboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+            <i class="fa-solid fa-arrow-left-long mr-1"></i> Dashboard
+          </button>
+        </div>
       </div>
 
-      <div id="uv-upload-container" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-6 mb-8">
-        <h3 class="text-xs uppercase tracking-wider font-extrabold text-slate-700 mb-4 flex items-center gap-1.5"><i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> Đăng tải tài liệu, bản vẽ kỹ thuật lên hệ thống</h3>
-        <form id="uv-form" onsubmit="handleDocumentSubmit(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <input type="hidden" id="uv-category">
-          <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Mã thiết bị liên quan *</label><input type="text" id="uv-field-equipment" required placeholder="Ví dụ: B07601" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none"></div>
-          <div id="div-tha" class="hidden"><label class="block text-[11px] font-semibold text-slate-600 mb-1">Thông số THA liên quan</label><input type="text" id="uv-field-tha" placeholder="Nhập thông số THA..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none"></div>
-          <div class="md:col-span-2"><label class="block text-[11px] font-semibold text-slate-600 mb-1">Mô tả tóm tắt tài liệu / Ghi chú</label><input type="text" id="uv-field-notes" placeholder="Mô tả nội dung, hướng dẫn áp dụng..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none"></div>
-          <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Đính kèm tài liệu (Hình ảnh, PDF, Doc)*</label><input type="file" id="uv-field-file" required class="w-full bg-white border border-slate-300 rounded-xl px-2 py-1.5 text-[11px]"></div>
-          <div class="md:col-span-4 flex justify-end"><button type="submit" id="btn-submit-uv" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5"><i class="fa-solid fa-cloud-arrow-up"></i> Thực hiện tải lên</button></div>
-        </form>
+      <!-- Thẻ thống kê nhanh -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-center">
+          <div id="plan-stat-total" class="text-2xl font-extrabold text-slate-800">0</div>
+          <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Tổng công việc</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-center">
+          <div id="plan-stat-done" class="text-2xl font-extrabold text-emerald-700">0</div>
+          <div class="text-[11px] font-semibold text-emerald-700 mt-0.5">Hoàn thành</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-center">
+          <div id="plan-stat-pending" class="text-2xl font-extrabold text-amber-700">0</div>
+          <div class="text-[11px] font-semibold text-amber-700 mt-0.5">Chưa hoàn thành</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-center">
+          <div id="plan-stat-overdue" class="text-2xl font-extrabold text-rose-700">0</div>
+          <div class="text-[11px] font-semibold text-rose-700 mt-0.5">Trễ hạn</div>
+        </div>
+      </div>
+
+      <!-- Bộ lọc Tháng / Quý / Năm / Trạng thái -->
+      <div class="mb-4 bg-slate-100 p-3.5 rounded-2xl flex flex-wrap items-center gap-2.5">
+        <span class="text-xs font-bold text-slate-700 mr-1"><i class="fa-solid fa-filter text-sky-600"></i> Lọc:</span>
+        <select id="plan-filter-month" onchange="onPlanMonthChange()" class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none">
+          <option value="">Tất cả Tháng</option>
+          <option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option>
+          <option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+          <option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option>
+          <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+        </select>
+        <select id="plan-filter-quarter" onchange="onPlanQuarterChange()" class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none">
+          <option value="">Tất cả Quý</option>
+          <option value="1">Quý 1 (T1–T3)</option>
+          <option value="2">Quý 2 (T4–T6)</option>
+          <option value="3">Quý 3 (T7–T9)</option>
+          <option value="4">Quý 4 (T10–T12)</option>
+        </select>
+        <select id="plan-filter-year" onchange="renderPlans()" class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none">
+          <option value="">Tất cả Năm</option>
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+        </select>
+        <select id="plan-filter-status" onchange="renderPlans()" class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none">
+          <option value="">Tất cả Trạng thái</option>
+          <option value="Chưa hoàn thành">Chưa hoàn thành</option>
+          <option value="Đang thực hiện">Đang thực hiện</option>
+          <option value="Hoàn thành">Hoàn thành</option>
+          <option value="Trễ hạn">Trễ hạn</option>
+        </select>
+        <button onclick="resetPlanFilters()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold ml-auto">
+          <i class="fa-solid fa-rotate-left"></i> Xóa lọc
+        </button>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full border-collapse text-left text-xs text-slate-600">
+          <thead class="bg-slate-50 text-slate-700 uppercase font-bold text-[10px] border-b border-slate-200">
+            <tr>
+              <th class="px-4 py-3.5">Nội dung Kế hoạch / Kết quả</th>
+              <th class="px-4 py-3.5">Phân loại</th>
+              <th class="px-4 py-3.5">Người phụ trách</th>
+              <th class="px-4 py-3.5">Hạn hoàn thành</th>
+              <th class="px-4 py-3.5 text-center">Trạng thái</th>
+              <th class="px-4 py-3.5 text-right">Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="plan-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+       <!-- PHÂN MỤC UPLOAD & VIEW -->
+    <section id="sec-upload-view" class="hidden bg-white rounded-3xl shadow-lg border border-slate-100 p-4 md:p-8 mb-8">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-4 mb-6">
+        <div>
+          <h2 id="uv-title" class="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-2"></h2>
+          <p id="uv-desc" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="btn-open-uv-modal" onclick="openUploadModal()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 shadow-md">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Tải tài liệu lên
+          </button>
+          <button onclick="backToDashboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+            <i class="fa-solid fa-arrow-left-long mr-1"></i> Trở về Dashboard
+          </button>
+        </div>
       </div>
 
       <div id="standards-date-filter" class="hidden mb-6 bg-amber-50 border border-amber-200 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
@@ -278,7 +367,7 @@
         </h3>
         <button onclick="closeAnomalyModal()" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
+      
       <form id="anomaly-form" onsubmit="handleAnomalySubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <input type="hidden" id="anomaly-id">
         <input type="hidden" id="anom-image-url">
@@ -336,6 +425,100 @@
     </div>
   </div>
 
+  <!-- MODAL TẢI TÀI LIỆU / SƠ ĐỒ -->
+  <div id="modal-upload-doc" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="closeUploadModal()"></div>
+    <div class="bg-white rounded-3xl p-6 shadow-2xl relative w-full max-w-xl border border-slate-100 z-10">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i>
+          Đăng tải tài liệu, bản vẽ kỹ thuật
+        </h3>
+        <button onclick="closeUploadModal()" class="text-slate-400 hover:text-slate-700 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="uv-form" onsubmit="handleDocumentSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="hidden" id="uv-category">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mã thiết bị liên quan *</label>
+          <input type="text" id="uv-field-equipment" required placeholder="Ví dụ: B07601" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+        </div>
+        <div id="div-tha" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Thông số THA liên quan</label>
+          <input type="text" id="uv-field-tha" placeholder="Nhập thông số THA..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mô tả tóm tắt tài liệu / Ghi chú</label>
+          <input type="text" id="uv-field-notes" placeholder="Mô tả nội dung, hướng dẫn áp dụng..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Đính kèm tài liệu (Hình ảnh, PDF, Doc) *</label>
+          <input type="file" id="uv-field-file" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-600 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
+        </div>
+
+        <div class="md:col-span-2 flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeUploadModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Hủy</button>
+          <button type="submit" id="btn-submit-uv" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Thực hiện tải lên
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL THÊM / SỬA KẾ HOẠCH -->
+  <div id="modal-plan" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="closePlanModal()"></div>
+    <div class="bg-white rounded-3xl p-6 shadow-2xl relative w-full max-w-xl border border-slate-100 z-10">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-sky-600"></i>
+          <span id="plan-modal-title">Thêm kế hoạch thực hiện mới</span>
+        </h3>
+        <button onclick="closePlanModal()" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="plan-form" onsubmit="handlePlanSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="hidden" id="plan-id">
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nội dung kế hoạch / Công việc *</label>
+          <input type="text" id="plan-title" required placeholder="Ví dụ: Hoàn thành thẻ bất thường bước 2 khu vực quạt B07601..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-sky-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Phân loại</label>
+          <select id="plan-category" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="Kế hoạch">Kế hoạch</option>
+            <option value="Kết quả">Kết quả</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Người phụ trách *</label>
+          <input type="text" id="plan-owner" required placeholder="Ví dụ: Nguyễn Quốc Sự, Cả kíp..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-sky-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Thời hạn hoàn thành *</label>
+          <input type="date" id="plan-deadline" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-sky-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
+          <select id="plan-status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="Chưa hoàn thành">Chưa hoàn thành</option>
+            <option value="Đang thực hiện">Đang thực hiện</option>
+            <option value="Hoàn thành">Hoàn thành</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú / Kết quả đạt được</label>
+          <textarea id="plan-notes" rows="2" placeholder="Nhập chi tiết kết quả hoặc vướng mắc..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-sky-500"></textarea>
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closePlanModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Hủy</button>
+          <button type="submit" id="btn-submit-plan" class="bg-sky-600 hover:bg-sky-700 text-white px-6 py-2 rounded-xl text-xs font-bold shadow-md">Lưu Kế Hoạch</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <!-- ================= JAVASCRIPT GỌI API TỪ VERCEL ================= -->
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby68MsB2Vt9U8QRG_8Dsm9vNAMmjkgc0hbWMGqfqTVKsG4iQm0QwG986uDa3ifCLEPM/exec";
@@ -344,6 +527,7 @@
     let orgChartRawData = [];
     let anomaliesRawData = [];
     let documentsRawData = [];
+    let plansRawData = [];
     const PASSCODES = { 'admin123': 'admin', 'user123': 'user' };
 
     async function callApi(action, payload = {}) {
@@ -362,16 +546,19 @@
 
     async function fetchDataFromServer() {
       try {
-        const [org, anoms, docs] = await Promise.all([
+        const [org, anoms, docs, plans] = await Promise.all([
           callApi("getOrgChartData"),
           callApi("getAnomalies"),
-          callApi("getDocuments")
+          callApi("getDocuments"),
+          callApi("getPlans")
         ]);
         orgChartRawData = Array.isArray(org) ? org : [];
         anomaliesRawData = Array.isArray(anoms) ? anoms : [];
         documentsRawData = Array.isArray(docs) ? docs : [];
+        plansRawData = Array.isArray(plans) ? plans : [];
         renderOrgChart();
         renderAnomalies();
+        renderPlans();
         const activeCat = document.getElementById('uv-category').value;
         if (activeCat) renderUploadViewTable(activeCat);
       } catch (err) {
@@ -419,13 +606,16 @@
       const btnAddAnom = document.getElementById('btn-add-anomaly');
       if (btnAddAnom) btnAddAnom.classList.toggle('hidden', !(isUser || isAdmin));
       const activeCat = document.getElementById('uv-category').value;
-      const uvForm = document.getElementById('uv-upload-container');
-      if (activeCat) {
-        if (activeCat === 'CareDiagram') uvForm.classList.toggle('hidden', !isAdmin);
-        else uvForm.classList.toggle('hidden', !(isAdmin || isUser));
+      const btnOpenUv = document.getElementById('btn-open-uv-modal');
+      if (activeCat && btnOpenUv) {
+        if (activeCat === 'CareDiagram') btnOpenUv.classList.toggle('hidden', !isAdmin);
+        else btnOpenUv.classList.toggle('hidden', !(isAdmin || isUser));
         renderUploadViewTable(activeCat);
       }
       renderAnomalies();
+      const btnAddPlan = document.getElementById('btn-add-plan');
+        if (btnAddPlan) btnAddPlan.classList.toggle('hidden', !(isUser || isAdmin));
+        renderPlans();
     }
 
     function navigateTo(sectionId) {
@@ -436,19 +626,33 @@
       document.getElementById('dashboard-grid').classList.add('hidden');
       document.getElementById('sec-sodo-tochuc').classList.add('hidden');
       document.getElementById('sec-danhsach-batthuong').classList.add('hidden');
+      document.getElementById('sec-plans').classList.add('hidden');
       document.getElementById('sec-upload-view').classList.add('hidden');
-      if (sectionId === 'sodo-tochuc') { document.getElementById('sec-sodo-tochuc').classList.remove('hidden'); renderOrgChart(); }
-      else if (sectionId === 'danhsach-batthuong') { document.getElementById('sec-danhsach-batthuong').classList.remove('hidden'); renderAnomalies(); }
-      else configureUploadViewSection(sectionId);
+
+      if (sectionId === 'sodo-tochuc') {
+        document.getElementById('sec-sodo-tochuc').classList.remove('hidden');
+        renderOrgChart();
+      } else if (sectionId === 'danhsach-batthuong') {
+        document.getElementById('sec-danhsach-batthuong').classList.remove('hidden');
+        renderAnomalies();
+      } else if (sectionId === 'ketqua-kehoach') {
+        document.getElementById('sec-plans').classList.remove('hidden');
+        renderPlans();
+      } else {
+        configureUploadViewSection(sectionId);
+      }
     }
 
     function backToDashboard() {
       document.getElementById('dashboard-grid').classList.remove('hidden');
       document.getElementById('sec-sodo-tochuc').classList.add('hidden');
       document.getElementById('sec-danhsach-batthuong').classList.add('hidden');
+      document.getElementById('sec-plans').classList.add('hidden');
       document.getElementById('sec-upload-view').classList.add('hidden');
       document.getElementById('uv-category').value = "";
     }
+
+    
 
     // 1. SƠ ĐỒ TỔ CHỨC (CÂN ĐỐI 2 CÁNH TRÊN & 1 HÀNG DƯỚI)
     function renderOrgChart() {
@@ -794,6 +998,199 @@
       });
     }
 
+    // 4. KẾT QUẢ & KẾ HOẠCH THỰC HIỆN
+    function onPlanMonthChange() {
+      if (document.getElementById('plan-filter-month').value) {
+        document.getElementById('plan-filter-quarter').value = "";
+      }
+      renderPlans();
+    }
+    function onPlanQuarterChange() {
+      if (document.getElementById('plan-filter-quarter').value) {
+        document.getElementById('plan-filter-month').value = "";
+      }
+      renderPlans();
+    }
+    function resetPlanFilters() {
+      document.getElementById('plan-filter-month').value = "";
+      document.getElementById('plan-filter-quarter').value = "";
+      document.getElementById('plan-filter-year').value = "";
+      document.getElementById('plan-filter-status').value = "";
+      renderPlans();
+    }
+
+    function openPlanModal() {
+      document.getElementById('plan-form').reset();
+      document.getElementById('plan-id').value = "";
+      document.getElementById('plan-modal-title').innerText = "Thêm kế hoạch thực hiện mới";
+      document.getElementById('modal-plan').classList.remove('hidden');
+    }
+    function closePlanModal() { document.getElementById('modal-plan').classList.add('hidden'); }
+
+    function isPlanOverdue(item) {
+      if (!item.deadline || item.status === 'Hoàn thành') return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(item.deadline + "T00:00:00");
+      return due < today;
+    }
+
+    function renderPlans() {
+      const tbody = document.getElementById('plan-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const fMonth = document.getElementById('plan-filter-month')?.value || "";
+      const fQuarter = document.getElementById('plan-filter-quarter')?.value || "";
+      const fYear = document.getElementById('plan-filter-year')?.value || "";
+      const fStatus = document.getElementById('plan-filter-status')?.value || "";
+
+      const filtered = (plansRawData || []).filter(item => {
+        const overdue = isPlanOverdue(item);
+        const displayStatus = overdue ? "Trễ hạn" : (item.status || "Chưa hoàn thành");
+        if (fStatus && displayStatus !== fStatus) return false;
+
+        if (item.deadline && (fMonth || fQuarter || fYear)) {
+          const parts = item.deadline.split('-'); // YYYY-MM-DD
+          if (parts.length === 3) {
+            const y = parts[0];
+            const m = parseInt(parts[1], 10);
+            const q = Math.ceil(m / 3);
+            if (fYear && y !== fYear) return false;
+            if (fMonth && m.toString() !== fMonth) return false;
+            if (fQuarter && q.toString() !== fQuarter) return false;
+          }
+        }
+        return true;
+      });
+
+      // Cập nhật 4 thẻ thống kê
+      let done = 0, pending = 0, overdueCount = 0;
+      filtered.forEach(it => {
+        if (it.status === 'Hoàn thành') done++;
+        else if (isPlanOverdue(it)) overdueCount++;
+        else pending++;
+      });
+      document.getElementById('plan-stat-total').innerText = filtered.length;
+      document.getElementById('plan-stat-done').innerText = done;
+      document.getElementById('plan-stat-pending').innerText = pending;
+      document.getElementById('plan-stat-overdue').innerText = overdueCount;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">Chưa có kế hoạch hoặc kết quả nào khớp với bộ lọc.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const overdue = isPlanOverdue(item);
+        let badge = "";
+        if (item.status === "Hoàn thành") {
+          badge = `<span class="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-1 rounded-full font-bold border border-emerald-300">Hoàn thành</span>`;
+        } else if (overdue) {
+          badge = `<span class="bg-rose-100 text-rose-800 text-[10px] px-2.5 py-1 rounded-full font-bold border border-rose-300"><i class="fa-solid fa-clock"></i> Trễ hạn</span>`;
+        } else if (item.status === "Đang thực hiện") {
+          badge = `<span class="bg-blue-100 text-blue-800 text-[10px] px-2.5 py-1 rounded-full font-bold border border-blue-300">Đang thực hiện</span>`;
+        } else {
+          badge = `<span class="bg-amber-100 text-amber-800 text-[10px] px-2.5 py-1 rounded-full font-bold border border-amber-300">Chưa hoàn thành</span>`;
+        }
+
+        const dueFmt = item.deadline && item.deadline.split('-').length === 3
+          ? item.deadline.split('-').reverse().join('/') : (item.deadline || "-");
+
+        let actions = "";
+        if (CURRENT_ROLE === 'admin' || CURRENT_ROLE === 'user') {
+          actions += `<button onclick="editPlan('${item.id}')" class="text-blue-600 hover:text-blue-900 font-bold text-[11px] bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 mr-1"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>`;
+          if (item.status !== "Hoàn thành") {
+            actions += `<button onclick="changePlanStatus('${item.id}', 'Hoàn thành')" class="text-emerald-600 hover:text-emerald-900 font-bold text-[11px] bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200 mr-1"><i class="fa-solid fa-check"></i> Xong</button>`;
+          }
+        }
+        if (CURRENT_ROLE === 'admin') {
+          actions += `<button onclick="deletePlanItem('${item.id}')" class="text-rose-600 hover:text-rose-950 font-bold text-[11px] bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-200"><i class="fa-solid fa-trash"></i> Xóa</button>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition-colors";
+        tr.innerHTML = `
+          <td class="px-4 py-3">
+            <div class="font-bold text-slate-800 text-xs">${item.title || ""}</div>
+            ${item.notes ? `<div class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-comment-dots"></i> ${item.notes}</div>` : ""}
+          </td>
+          <td class="px-4 py-3 font-medium">${item.category || "Kế hoạch"}</td>
+          <td class="px-4 py-3 font-semibold">${item.owner || "-"}</td>
+          <td class="px-4 py-3 ${overdue ? 'text-rose-600 font-bold' : ''}">${dueFmt}</td>
+          <td class="px-4 py-3 text-center">${badge}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">${actions}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function handlePlanSubmit(event) {
+      event.preventDefault();
+      const planData = {
+        id: document.getElementById('plan-id').value,
+        title: document.getElementById('plan-title').value.trim(),
+        category: document.getElementById('plan-category').value,
+        owner: document.getElementById('plan-owner').value.trim(),
+        deadline: document.getElementById('plan-deadline').value,
+        status: document.getElementById('plan-status').value,
+        notes: document.getElementById('plan-notes').value.trim()
+      };
+      const btn = document.getElementById('btn-submit-plan');
+      btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Đang lưu...`;
+      try {
+        const res = await callApi("savePlan", { planData });
+        if (res.success) {
+          closePlanModal();
+          plansRawData = await callApi("getPlans");
+          renderPlans();
+          Swal.fire({ icon: 'success', title: 'Thành công!', text: res.message, timer: 1600, showConfirmButton: false });
+        } else Swal.fire({ icon: 'error', title: 'Lỗi', text: res.message });
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Lỗi kết nối', text: err.toString() });
+      } finally {
+        btn.disabled = false; btn.innerHTML = `Lưu Kế Hoạch`;
+      }
+    }
+
+    function editPlan(id) {
+      const item = plansRawData.find(p => p.id.toString() === id.toString());
+      if (!item) return;
+      document.getElementById('plan-id').value = item.id;
+      document.getElementById('plan-title').value = item.title || "";
+      document.getElementById('plan-category').value = item.category || "Kế hoạch";
+      document.getElementById('plan-owner').value = item.owner || "";
+      document.getElementById('plan-deadline').value = item.deadline || "";
+      document.getElementById('plan-status').value = item.status || "Chưa hoàn thành";
+      document.getElementById('plan-notes').value = item.notes || "";
+      document.getElementById('plan-modal-title').innerText = "Cập nhật kế hoạch thực hiện";
+      document.getElementById('modal-plan').classList.remove('hidden');
+    }
+
+    async function changePlanStatus(id, newStatus) {
+      try {
+        const res = await callApi("updatePlanStatus", { id, newStatus });
+        if (res.success) {
+          const item = plansRawData.find(p => p.id.toString() === id.toString());
+          if (item) item.status = newStatus;
+          renderPlans();
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã đánh dấu hoàn thành!', showConfirmButton: false, timer: 1500 });
+        }
+      } catch (err) { Swal.fire({ icon: 'error', title: 'Lỗi', text: err.toString() }); }
+    }
+
+    function deletePlanItem(id) {
+      Swal.fire({ title: 'Xóa kế hoạch này?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Xóa', cancelButtonText: 'Hủy' }).then(async (r) => {
+        if (r.isConfirmed) {
+          const res = await callApi("deletePlan", { id });
+          if (res.success) {
+            plansRawData = plansRawData.filter(p => p.id.toString() !== id.toString());
+            renderPlans();
+            Swal.fire({ icon: 'success', title: 'Đã xóa!', timer: 1500, showConfirmButton: false });
+          }
+        }
+      });
+    }
 function renderAnomalies() {
       const tbody = document.getElementById('anomaly-table-body');
       const counterSpan = document.getElementById('anomaly-count');
@@ -1120,7 +1517,14 @@ function renderAnomalies() {
     function filterStandardsByDate() { renderUploadViewTable('Temp_Standards'); }
     function clearStandardsDateFilter() { document.getElementById('filter-date-from').value = ""; document.getElementById('filter-date-to').value = ""; renderUploadViewTable('Temp_Standards'); }
     function clearStandardsDateFilterSilent() { const f = document.getElementById('filter-date-from'), t = document.getElementById('filter-date-to'); if (f) f.value = ""; if (t) t.value = ""; }
+    function openUploadModal() {
+      document.getElementById('uv-form').reset();
+      document.getElementById('modal-upload-doc').classList.remove('hidden');
+    }
 
+    function closeUploadModal() {
+      document.getElementById('modal-upload-doc').classList.add('hidden');
+    }
     function handleDocumentSubmit(event) {
       event.preventDefault();
       const category = document.getElementById('uv-category').value;
@@ -1143,7 +1547,9 @@ function renderAnomalies() {
           const res = await callApi("uploadFileAndSaveData", { fileBase64, fileName: file.name, fields: { category, equipment, notes, tha } });
           if (res.success) {
             Swal.fire({ icon: 'success', title: 'Tải Lên Thành Công!', text: res.message, confirmButtonColor: '#059669', timer: 2000 });
+       
             document.getElementById('uv-form').reset();
+            closeUploadModal();
             documentsRawData = await callApi("getDocuments");
             renderUploadViewTable(category);
           } else Swal.fire({ icon: 'error', title: 'Lỗi Lưu Trữ', text: res.message, confirmButtonColor: '#b91c1c' });
