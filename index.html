@@ -272,6 +272,15 @@
         </div>
       </div>
 
+      <!-- 2 TAB RIÊNG CHO OPL & KAIZEN -->
+      <div id="opl-kaizen-tabs" class="hidden mb-5 flex items-center gap-2 border-b border-slate-200 pb-3">
+        <button id="tab-btn-opl" onclick="switchOplKaizenTab('OPL')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-orange-500 text-white shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-book-open"></i> Bài học OPL
+        </button>
+        <button id="tab-btn-kaizen" onclick="switchOplKaizenTab('Kaizen')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5">
+          <i class="fa-solid fa-lightbulb"></i> Cải tiến Kaizen
+        </button>
+      </div>
       <div id="standards-date-filter" class="hidden mb-6 bg-amber-50 border border-amber-200 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
         <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
           <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-filter text-amber-600"></i> Lọc theo ngày tải lên:</span>
@@ -1464,15 +1473,41 @@ function renderAnomalies() {
       const dateFilterContainer = document.getElementById('standards-date-filter');
       if (sectionId === 'standards') dateFilterContainer.classList.remove('hidden');
       else { dateFilterContainer.classList.add('hidden'); clearStandardsDateFilterSilent(); }
+      const oplTabs = document.getElementById('opl-kaizen-tabs');
+      if (oplTabs) oplTabs.classList.toggle('hidden', sectionId !== 'opl-kaizen');
+      if (sectionId === 'opl-kaizen') switchOplKaizenTab(CURRENT_OPL_KAIZEN_TAB);
       buildUploadTableHeader(conf.hasTha);
       syncUIFormVisibilities();
       document.getElementById('sec-upload-view').classList.remove('hidden');
       renderUploadViewTable(conf.category);
     }
 
+    let CURRENT_OPL_KAIZEN_TAB = 'OPL';
+
+    function switchOplKaizenTab(tab) {
+      CURRENT_OPL_KAIZEN_TAB = tab;
+      const btnOpl = document.getElementById('tab-btn-opl');
+      const btnKaizen = document.getElementById('tab-btn-kaizen');
+      if (btnOpl && btnKaizen) {
+        if (tab === 'OPL') {
+          btnOpl.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all bg-orange-500 text-white shadow-sm flex items-center gap-1.5";
+          btnKaizen.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5";
+        } else {
+          btnKaizen.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm flex items-center gap-1.5";
+          btnOpl.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5";
+        }
+      }
+      buildUploadTableHeader(true);
+      renderUploadViewTable('OPL_Kaizen');
+    }
+
     function buildUploadTableHeader(hasTha) {
+      const cat = document.getElementById('uv-category').value;
       let html = `<th class="px-6 py-3.5">Tên thiết bị</th><th class="px-6 py-3.5">Mô tả / Ghi chú</th>`;
-      if (hasTha) html += `<th class="px-6 py-3.5">Thông số THA</th>`;
+      if (hasTha) {
+        const colLabel = (cat === 'OPL_Kaizen') ? 'Người thực hiện' : 'Thông số THA';
+        html += `<th class="px-6 py-3.5">${colLabel}</th>`;
+      }
       html += `<th class="px-6 py-3.5">Ngày upload</th><th class="px-6 py-3.5 text-center">Tệp đính kèm</th><th class="px-6 py-3.5 text-right">Thao tác</th>`;
       document.getElementById('uv-table-header-row').innerHTML = html;
     }
@@ -1480,7 +1515,15 @@ function renderAnomalies() {
     function renderUploadViewTable(category) {
       const tbody = document.getElementById('uv-table-body');
       tbody.innerHTML = '';
-      const filtered = documentsRawData.filter(d => d.category === category);
+      const filtered = documentsRawData.filter(d => {
+  if (d.category !== category) return false;
+  if (category === 'OPL_Kaizen') {
+    const text = ((d.tha || '') + ' ' + (d.equipment || '') + ' ' + (d.notes || '')).toLowerCase();
+    const isOpl = text.includes('opl');
+    return CURRENT_OPL_KAIZEN_TAB === 'OPL' ? isOpl : !isOpl;
+  }
+  return true;
+});
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">Chưa có tệp tin hoặc sơ đồ nào được tải lên trong thư mục này.</td></tr>`;
         return;
@@ -1508,7 +1551,10 @@ function renderAnomalies() {
           : `<span class="text-slate-400 italic text-[11px] font-semibold">Chỉ xem</span>`;
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50 transition-colors";
-        tr.innerHTML = `<td class="px-6 py-4 font-bold text-slate-900">${item.equipment || ""}</td><td class="px-6 py-4">${item.notes || "-"}</td>${hasTha ? `<td class="px-6 py-4 font-bold text-slate-700 text-xs">${item.tha || "-"}</td>` : ""}<td class="px-6 py-4 text-slate-500 text-[11px] font-medium">${item.timestamp || "Không rõ"}</td><td class="px-6 py-4 text-center">${item.fileUrl ? `<a href="${item.fileUrl}" target="_blank" class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 font-bold text-[11px]"><i class="fa-solid fa-expand"></i> Mở xem sơ đồ</a>` : `<span class="text-slate-400">Không có file</span>`}</td><td class="px-6 py-4 text-right">${actions}</td>`;
+        const displayTha = (category === 'OPL_Kaizen')
+  ? ((item.tha || '').replace(/^(OPL|Kaizen)\s*-\s*/i, '').replace(/^(OPL|Kaizen)$/i, '').trim() || "-")
+  : (item.tha || "-");
+        tr.innerHTML = `<td class="px-6 py-4 font-bold text-slate-900">${item.equipment || ""}</td><td class="px-6 py-4">${item.notes || "-"}</td>${hasTha ? `<td class="px-6 py-4 font-bold text-slate-700 text-xs">${displayTha}:</td>` : ""}<td class="px-6 py-4 text-slate-500 text-[11px] font-medium">${item.timestamp || "Không rõ"}</td><td class="px-6 py-4 text-center">${item.fileUrl ? `<a href="${item.fileUrl}" target="_blank" class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 font-bold text-[11px]"><i class="fa-solid fa-expand"></i> Mở xem sơ đồ</a>` : `<span class="text-slate-400">Không có file</span>`}</td><td class="px-6 py-4 text-right">${actions}</td>`;
         tbody.appendChild(tr);
       });
       if (displayedCount === 0) tbody.innerHTML = `<tr><td colspan="${hasTha ? 6 : 5}" class="px-6 py-8 text-center text-slate-400">Không tìm thấy tiêu chuẩn nào trong khoảng ngày đã chọn.</td></tr>`;
@@ -1518,9 +1564,21 @@ function renderAnomalies() {
     function clearStandardsDateFilter() { document.getElementById('filter-date-from').value = ""; document.getElementById('filter-date-to').value = ""; renderUploadViewTable('Temp_Standards'); }
     function clearStandardsDateFilterSilent() { const f = document.getElementById('filter-date-from'), t = document.getElementById('filter-date-to'); if (f) f.value = ""; if (t) t.value = ""; }
     function openUploadModal() {
-      document.getElementById('uv-form').reset();
-      document.getElementById('modal-upload-doc').classList.remove('hidden');
+    document.getElementById('uv-form').reset();
+    const cat = document.getElementById('uv-category').value;
+    const thaLabel = document.querySelector('#div-tha label');
+    const thaInput = document.getElementById('uv-field-tha');
+
+    if (cat === 'OPL_Kaizen') {
+      if (thaLabel) thaLabel.innerText = `Người thực hiện ${CURRENT_OPL_KAIZEN_TAB}`;
+      thaInput.placeholder = "Ví dụ: Võ Minh Luân, Nguyễn Ngọc Anh...";
+      thaInput.value = "";
+    } else {
+      if (thaLabel) thaLabel.innerText = "Thông số THA liên quan";
+      thaInput.placeholder = "Nhập thông số THA...";
     }
+    document.getElementById('modal-upload-doc').classList.remove('hidden');
+  }
 
     function closeUploadModal() {
       document.getElementById('modal-upload-doc').classList.add('hidden');
@@ -1530,7 +1588,10 @@ function renderAnomalies() {
       const category = document.getElementById('uv-category').value;
       const equipment = document.getElementById('uv-field-equipment').value.trim();
       const notes = document.getElementById('uv-field-notes').value.trim();
-      const tha = document.getElementById('uv-field-tha').value.trim();
+      let tha = document.getElementById('uv-field-tha').value.trim();
+    if (category === 'OPL_Kaizen') {
+      tha = tha ? `${CURRENT_OPL_KAIZEN_TAB} - ${tha}` : CURRENT_OPL_KAIZEN_TAB;
+    }
       const fileInput = document.getElementById('uv-field-file');
       if (!fileInput.files || fileInput.files.length === 0) {
         Swal.fire({ icon: 'warning', title: 'Thiếu Tệp Đính Kèm', text: 'Vui lòng chọn 1 tệp tin hợp lệ!', confirmButtonColor: '#d97706' });
