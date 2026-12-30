@@ -695,7 +695,7 @@
       });
     }
 
-    function renderAnomalies() {
+function renderAnomalies() {
       const tbody = document.getElementById('anomaly-table-body');
       const counterSpan = document.getElementById('anomaly-count');
       tbody.innerHTML = '';
@@ -711,15 +711,32 @@
           : `<span class="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-1 rounded-full font-bold border border-emerald-300">Đã khắc phục</span>`;
 
         const safeTitle = (item.equipment || '').replace(/'/g, "");
-        const imgHtml = item.imageUrl
-          ? `<img src="${item.imageUrl}" onclick="viewAnomalyImage('${item.imageUrl}', '${safeTitle}')" class="w-12 h-12 object-cover rounded-lg border border-slate-300 cursor-pointer hover:scale-110 transition-transform mx-auto" title="Nhấn để phóng to">`
+        let imgParts = [];
+        if (item.imageUrl) {
+          imgParts.push(`
+            <div class="flex flex-col items-center">
+              <img src="${item.imageUrl}" onclick="viewAnomalyImage('${item.imageUrl}', '${safeTitle} - Trước')" class="w-10 h-10 object-cover rounded-lg border border-rose-300 cursor-pointer hover:scale-110 transition-transform" title="Ảnh trước xử lý (nhấn phóng to)">
+              <span class="text-[9px] font-bold text-rose-600 mt-0.5">Trước</span>
+            </div>
+          `);
+        }
+        if (item.afterImageUrl) {
+          imgParts.push(`
+            <div class="flex flex-col items-center">
+              <img src="${item.afterImageUrl}" onclick="viewAnomalyImage('${item.afterImageUrl}', '${safeTitle} - Sau')" class="w-10 h-10 object-cover rounded-lg border border-emerald-400 cursor-pointer hover:scale-110 transition-transform" title="Ảnh sau xử lý (nhấn phóng to)">
+              <span class="text-[9px] font-bold text-emerald-600 mt-0.5">Sau</span>
+            </div>
+          `);
+        }
+        const imgHtml = imgParts.length > 0
+          ? `<div class="flex items-center justify-center gap-1.5">${imgParts.join('')}</div>`
           : `<span class="text-slate-300 text-[11px]"><i class="fa-regular fa-image"></i></span>`;
 
         let actions = "";
         if (CURRENT_ROLE === 'admin' || CURRENT_ROLE === 'user') {
           actions += `<button onclick="editAnomaly('${item.id}')" class="text-blue-600 hover:text-blue-900 font-bold text-[11px] bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 mr-1"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>`;
           actions += currentStatus !== "Đã khắc phục"
-            ? `<button onclick="changeAnomalyStatus('${item.id}', 'Đã khắc phục')" class="text-emerald-600 hover:text-emerald-900 font-bold text-[11px] bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200 mr-1"><i class="fa-solid fa-check"></i> Xong</button>`
+            ? `<button onclick="openCompleteAnomalyModal('${item.id}')" class="text-emerald-600 hover:text-emerald-900 font-bold text-[11px] bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200 mr-1"><i class="fa-solid fa-check"></i> Xong</button>`
             : `<button onclick="changeAnomalyStatus('${item.id}', 'Đang xử lý')" class="text-amber-600 hover:text-amber-900 font-bold text-[11px] bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-200 mr-1"><i class="fa-solid fa-arrow-rotate-left"></i> Mở lại</button>`;
         }
         if (CURRENT_ROLE === 'admin') actions += `<button onclick="deleteAnomalyItem('${item.id}')" class="text-rose-600 hover:text-rose-950 font-bold text-[11px] bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-200"><i class="fa-solid fa-trash"></i> Xóa</button>`;
@@ -730,6 +747,95 @@
         tr.innerHTML = `<td class="px-4 py-3 font-bold text-slate-900">${item.equipment || ""}</td><td class="px-4 py-3"><div class="font-semibold text-slate-800 text-xs">${item.anomaly || ""}</div>${item.notes ? `<div class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-comment-dots"></i> Ghi chú: ${item.notes}</div>` : ""}</td><td class="px-4 py-3 text-center">${imgHtml}</td><td class="px-4 py-3 font-medium">${item.handler || "-"}</td><td class="px-4 py-3">${dateFormatted}</td><td class="px-4 py-3 font-semibold">${item.reporter || ""}</td><td class="px-4 py-3 text-center">${statusBadge}</td><td class="px-4 py-3 text-right whitespace-nowrap">${actions}</td>`;
         tbody.appendChild(tr);
       });
+    }
+
+    async function openCompleteAnomalyModal(id) {
+      const item = anomaliesRawData.find(a => a.id.toString() === id.toString());
+      const equipName = item ? item.equipment : '';
+
+      const { value: formValues } = await Swal.fire({
+        title: `Hoàn thành xử lý: ${equipName}`,
+        html: `
+          <div class="text-left space-y-3 mt-2">
+            <p class="text-xs text-slate-600">Anh có thể đính kèm <b>ảnh sau khi khắc phục</b> để đối chiếu Trước / Sau (không bắt buộc).</p>
+            <input type="file" id="swal-after-img" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer border border-slate-200 rounded-xl p-1.5">
+            <img id="swal-after-preview" class="hidden w-full max-h-48 object-contain rounded-xl border border-slate-200 mt-2">
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-check"></i> Xác nhận Xong',
+        cancelButtonText: 'Hủy',
+        confirmButtonColor: '#059669',
+        didOpen: () => {
+          const input = document.getElementById('swal-after-img');
+          const preview = document.getElementById('swal-after-preview');
+          input.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+              const reader = new FileReader();
+              reader.onload = (ev) => {
+                preview.src = ev.target.result;
+                preview.classList.remove('hidden');
+              };
+              reader.readAsDataURL(file);
+            }
+          });
+        },
+        preConfirm: () => {
+          const input = document.getElementById('swal-after-img');
+          return new Promise((resolve) => {
+            if (input.files && input.files.length > 0) {
+              const file = input.files[0];
+              const reader = new FileReader();
+              reader.onload = (e) => resolve({
+                afterImageBase64: e.target.result.split(',')[1],
+                afterImageFileName: "AFTER_" + file.name
+              });
+              reader.readAsDataURL(file);
+            } else {
+              resolve({ afterImageBase64: "", afterImageFileName: "" });
+            }
+          });
+        }
+      });
+
+      if (formValues) {
+        Swal.fire({ title: 'Đang lưu...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        try {
+          const res = await callApi("updateAnomalyStatus", {
+            id,
+            newStatus: 'Đã khắc phục',
+            afterImageBase64: formValues.afterImageBase64,
+            afterImageFileName: formValues.afterImageFileName
+          });
+          if (res.success) {
+            if (item) {
+              item.status = 'Đã khắc phục';
+              if (res.afterImageUrl) item.afterImageUrl = res.afterImageUrl;
+            }
+            renderAnomalies();
+            Swal.fire({ icon: 'success', title: 'Đã hoàn thành!', text: 'Trạng thái và ảnh sau xử lý đã được cập nhật.', timer: 1800, showConfirmButton: false });
+          } else {
+            Swal.fire({ icon: 'error', title: 'Lỗi', text: res.message, confirmButtonColor: '#b91c1c' });
+          }
+        } catch (err) {
+          Swal.fire({ icon: 'error', title: 'Lỗi kết nối', text: err.toString(), confirmButtonColor: '#b91c1c' });
+        }
+      }
+    }
+
+    async function changeAnomalyStatus(id, newStatus) {
+      try {
+        const res = await callApi("updateAnomalyStatus", { id, newStatus });
+        if (res.success) {
+          const item = anomaliesRawData.find(a => a.id.toString() === id.toString());
+          if (item) item.status = newStatus;
+          renderAnomalies();
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã cập nhật trạng thái mới!', showConfirmButton: false, timer: 1500 });
+        } else Swal.fire({ icon: 'error', title: 'Cảnh Báo', text: res.message, confirmButtonColor: '#b91c1c' });
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Lỗi', text: "Lỗi cập nhật: " + err, confirmButtonColor: '#b91c1c' });
+      }
     }
 
     function handleAnomalySubmit(event) {
@@ -809,19 +915,6 @@
       document.getElementById('modal-anomaly').classList.remove('hidden');
     }
 
-    async function changeAnomalyStatus(id, newStatus) {
-      try {
-        const res = await callApi("updateAnomalyStatus", { id, newStatus });
-        if (res.success) {
-          const item = anomaliesRawData.find(a => a.id.toString() === id.toString());
-          if (item) item.status = newStatus;
-          renderAnomalies();
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã cập nhật trạng thái mới!', showConfirmButton: false, timer: 1500 });
-        } else Swal.fire({ icon: 'error', title: 'Cảnh Báo', text: res.message, confirmButtonColor: '#b91c1c' });
-      } catch (err) {
-        Swal.fire({ icon: 'error', title: 'Lỗi', text: "Lỗi cập nhật: " + err, confirmButtonColor: '#b91c1c' });
-      }
-    }
 
     function deleteAnomalyItem(id) {
       Swal.fire({ title: 'Xóa Báo Cáo Sự Cố?', text: 'CẢNH BÁO: Báo cáo này sẽ bị xóa vĩnh viễn khỏi Google Sheets!', icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', cancelButtonColor: '#3085d6', confirmButtonText: 'Vẫn xóa!', cancelButtonText: 'Hủy' }).then(async (result) => {
