@@ -110,6 +110,9 @@
         <h2 class="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-sitemap text-blue-600"></i> SƠ ĐỒ TỔ CHỨC AM KÍP 3</h2>
         <div class="flex items-center gap-2 print:hidden">
           <button id="btn-print-org" onclick="printOrgChart()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 shadow-md"><i class="fa-solid fa-print"></i> In sơ đồ</button>
+          <button onclick="openEquipmentListModal()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 shadow-md">
+            <i class="fa-solid fa-list"></i> Danh sách thiết bị
+          </button>
           <button id="btn-add-member" onclick="triggerAddMember()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 shadow-md"><i class="fa-solid fa-user-plus"></i> Thêm thành viên</button>
           <button onclick="backToDashboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold transition-all"><i class="fa-solid fa-arrow-left-long mr-1"></i> Trở về Dashboard</button>
         </div>
@@ -528,6 +531,64 @@
       </form>
     </div>
   </div>
+  <!-- MODAL DANH SÁCH THIẾT BỊ -->
+  <div id="modal-equipment-list" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onclick="closeEquipmentListModal()"></div>
+    <div class="bg-white rounded-3xl p-6 shadow-2xl relative w-full max-w-3xl border border-slate-100 z-10 max-h-[85vh] flex flex-col">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3 mb-4">
+        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-screwdriver-wrench text-teal-600"></i> DANH SÁCH THIẾT BỊ AM KÍP 3
+        </h3>
+        <div class="flex items-center gap-2">
+          <button id="btn-open-add-eq" onclick="toggleEquipmentForm(true)" class="bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1">
+            <i class="fa-solid fa-plus"></i> Thêm thiết bị
+          </button>
+          <button onclick="closeEquipmentListModal()" class="text-slate-400 hover:text-slate-700 text-lg px-1"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <!-- Form Thêm / Sửa thiết bị (ẩn mặc định) -->
+      <form id="eq-form" onsubmit="handleEquipmentSubmit(event)" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <input type="hidden" id="eq-id">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Ký hiệu thiết bị *</label>
+          <input type="text" id="eq-code" required placeholder="VD: B07601" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Tên thiết bị *</label>
+          <input type="text" id="eq-name" required placeholder="VD: Quạt gió tạo hạt" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Ghi chú</label>
+          <input type="text" id="eq-notes" placeholder="Vị trí, lưu ý..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-teal-500">
+        </div>
+        <div class="md:col-span-3 flex justify-end gap-2 pt-1">
+          <button type="button" onclick="toggleEquipmentForm(false)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">Hủy</button>
+          <button type="submit" id="btn-submit-eq" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-1.5 rounded-xl text-xs font-bold shadow-sm">Lưu thiết bị</button>
+        </div>
+      </form>
+
+      <!-- Ô tìm kiếm nhanh -->
+      <div class="mb-3">
+        <input type="text" id="eq-search-input" onkeyup="renderEquipmentList()" placeholder="Tìm nhanh theo ký hiệu hoặc tên thiết bị..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-teal-500">
+      </div>
+
+      <!-- Bảng danh sách thiết bị -->
+      <div class="overflow-y-auto flex-grow rounded-2xl border border-slate-200">
+        <table class="w-full border-collapse text-left text-xs text-slate-600">
+          <thead class="bg-slate-50 text-slate-700 uppercase font-bold text-[10px] border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="px-4 py-3">Ký hiệu thiết bị</th>
+              <th class="px-4 py-3">Tên thiết bị</th>
+              <th class="px-4 py-3">Ghi chú</th>
+              <th class="px-4 py-3 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="eq-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
   <!-- ================= JAVASCRIPT GỌI API TỪ VERCEL ================= -->
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby68MsB2Vt9U8QRG_8Dsm9vNAMmjkgc0hbWMGqfqTVKsG4iQm0QwG986uDa3ifCLEPM/exec";
@@ -537,6 +598,7 @@
     let anomaliesRawData = [];
     let documentsRawData = [];
     let plansRawData = [];
+    equipmentsRawData = [];
     const PASSCODES = { 'admin123': 'admin', 'user123': 'user' };
 
     async function callApi(action, payload = {}) {
@@ -555,16 +617,18 @@
 
     async function fetchDataFromServer() {
       try {
-        const [org, anoms, docs, plans] = await Promise.all([
+        const [org, anoms, docs, plans, eqs] = await Promise.all([
           callApi("getOrgChartData"),
           callApi("getAnomalies"),
           callApi("getDocuments"),
-          callApi("getPlans")
+          callApi("getPlans"),
+          callApi("getEquipments")
         ]);
         orgChartRawData = Array.isArray(org) ? org : [];
         anomaliesRawData = Array.isArray(anoms) ? anoms : [];
         documentsRawData = Array.isArray(docs) ? docs : [];
         plansRawData = Array.isArray(plans) ? plans : [];
+        equipmentsRawData = Array.isArray(eqs) ? eqs : [];
         renderOrgChart();
         renderAnomalies();
         renderPlans();
@@ -1200,6 +1264,7 @@
         }
       });
     }
+
 function renderAnomalies() {
       const tbody = document.getElementById('anomaly-table-body');
       const counterSpan = document.getElementById('anomaly-count');
@@ -1651,6 +1716,120 @@ function renderAnomalies() {
       document.head.appendChild(style);
       window.print();
       setTimeout(() => { const s = document.getElementById('print-org-style'); if (s) s.remove(); }, 1000);
+    }
+    // 5. DANH SÁCH THIẾT BỊ (MODAL)
+    async function openEquipmentListModal() {
+      document.getElementById('modal-equipment-list').classList.remove('hidden');
+      document.getElementById('btn-open-add-eq').classList.toggle('hidden', CURRENT_ROLE === 'guest');
+      toggleEquipmentForm(false);
+      renderEquipmentList();
+      try {
+        const eqs = await callApi("getEquipments");
+        equipmentsRawData = Array.isArray(eqs) ? eqs : [];
+        renderEquipmentList();
+      } catch (err) {
+        console.error("Lỗi tải danh sách thiết bị:", err);
+      }
+    }
+
+    function closeEquipmentListModal() {
+      document.getElementById('modal-equipment-list').classList.add('hidden');
+    }
+
+    function toggleEquipmentForm(show) {
+      const form = document.getElementById('eq-form');
+      if (show) {
+        form.reset();
+        document.getElementById('eq-id').value = "";
+        form.classList.remove('hidden');
+      } else {
+        form.classList.add('hidden');
+      }
+    }
+
+    function renderEquipmentList() {
+      const tbody = document.getElementById('eq-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      const q = (document.getElementById('eq-search-input')?.value || '').toLowerCase().trim();
+
+      const filtered = (equipmentsRawData || []).filter(item => {
+        if (!q) return true;
+        return (item.code || '').toLowerCase().includes(q) || (item.name || '').toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Chưa có thiết bị nào trong danh sách.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        let actions = '';
+        if (CURRENT_ROLE === 'admin' || CURRENT_ROLE === 'user') {
+          actions += `<button onclick="editEquipment('${item.id}')" class="text-blue-600 hover:text-blue-900 font-bold text-[11px] bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 mr-1"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>`;
+        }
+        if (CURRENT_ROLE === 'admin') {
+          actions += `<button onclick="deleteEquipmentItem('${item.id}')" class="text-rose-600 hover:text-rose-900 font-bold text-[11px] bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-200"><i class="fa-solid fa-trash"></i> Xóa</button>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-bold text-slate-800 whitespace-nowrap">${item.code || ''}</td>
+          <td class="px-4 py-3 font-medium text-slate-700">${item.name || ''}</td>
+          <td class="px-4 py-3 text-slate-500">${item.notes || '-'}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">${actions || '<span class="text-slate-400 italic text-[11px]">Chỉ xem</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editEquipment(id) {
+      const item = equipmentsRawData.find(e => e.id.toString() === id.toString());
+      if (!item) return;
+      document.getElementById('eq-id').value = item.id;
+      document.getElementById('eq-code').value = item.code || '';
+      document.getElementById('eq-name').value = item.name || '';
+      document.getElementById('eq-notes').value = item.notes || '';
+      document.getElementById('eq-form').classList.remove('hidden');
+    }
+
+    async function handleEquipmentSubmit(event) {
+      event.preventDefault();
+      const eqData = {
+        id: document.getElementById('eq-id').value,
+        code: document.getElementById('eq-code').value.trim(),
+        name: document.getElementById('eq-name').value.trim(),
+        notes: document.getElementById('eq-notes').value.trim()
+      };
+      const btn = document.getElementById('btn-submit-eq');
+      btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Đang lưu...`;
+      try {
+        const res = await callApi("saveEquipment", { eqData });
+        if (res.success) {
+          toggleEquipmentForm(false);
+          equipmentsRawData = await callApi("getEquipments");
+          renderEquipmentList();
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: res.message, showConfirmButton: false, timer: 1600 });
+        } else Swal.fire({ icon: 'error', title: 'Lỗi', text: res.message });
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Lỗi kết nối', text: err.toString() });
+      } finally {
+        btn.disabled = false; btn.innerHTML = `Lưu thiết bị`;
+      }
+    }
+
+    function deleteEquipmentItem(id) {
+      Swal.fire({ title: 'Xóa thiết bị này?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Xóa', cancelButtonText: 'Hủy' }).then(async (r) => {
+        if (r.isConfirmed) {
+          const res = await callApi("deleteEquipment", { id });
+          if (res.success) {
+            equipmentsRawData = equipmentsRawData.filter(e => e.id.toString() !== id.toString());
+            renderEquipmentList();
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã xóa!', showConfirmButton: false, timer: 1500 });
+          }
+        }
+      });
     }
   </script>
 </body>
